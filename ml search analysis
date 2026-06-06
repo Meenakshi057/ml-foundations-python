@@ -1,0 +1,524 @@
+ml_search_analysis.py
+=====================
+Search Algorithm Comparison + Basic Data Analysis
+A beginner Python project demonstrating algorithmic thinking
+applied to data — foundational skills for Machine Learning.
+
+Author : Meenakshi Mamidala
+GitHub : github.com/meenakshi-mamidala
+Program: Amazon ML Summer School 2026 — Python Learning Journey
+
+What this covers:
+  - Linear Search      : O(n) brute force
+  - Binary Search      : O(log n) divide and conquer
+  - Step counting      : measuring algorithm efficiency
+  - Basic statistics   : mean, variance, std deviation (without libraries)
+  - Data visualization : ASCII bar chart (no matplotlib needed)
+
+Run with:
+  python ml_search_analysis.py
+"""
+
+# ─────────────────────────────────────────────
+# PART 1: Search Algorithms
+# ─────────────────────────────────────────────
+
+def linear_search(arr, target):
+    """
+    Linear Search — checks every element one by one.
+    Time Complexity : O(n)
+    Space Complexity: O(1)
+    Returns (index, steps) or (-1, steps) if not found.
+    """
+    steps = 0
+    for i in range(len(arr)):
+        steps += 1
+        if arr[i] == target:
+            return i, steps
+    return -1, steps
+
+
+def binary_search(arr, target):
+    """
+    Binary Search — repeatedly halves the search space.
+    Requires the array to be SORTED.
+    Time Complexity : O(log n)
+    Space Complexity: O(1)
+    Returns (index, steps) or (-1, steps) if not found.
+    """
+    low, high = 0, len(arr) - 1
+    steps = 0
+
+    while low <= high:
+        steps += 1
+        mid = (low + high) // 2
+
+        if arr[mid] == target:
+            return mid, steps
+        elif arr[mid] < target:
+            low = mid + 1      # target is in right half
+        else:
+            high = mid - 1     # target is in left half
+
+    return -1, steps
+
+
+# ─────────────────────────────────────────────
+# PART 2: Basic Statistics (no libraries)
+# Foundational for understanding ML loss functions,
+# feature scaling, and model evaluation.
+# ─────────────────────────────────────────────
+
+def mean(data):
+    """Average of a dataset. Used in: normalization, loss functions."""
+    return sum(data) / len(data)
+
+
+def variance(data):
+    """
+    Measures spread of data around the mean.
+    Used in: Gaussian Naive Bayes, PCA, regularization.
+    """
+    m = mean(data)
+    return sum((x - m) ** 2 for x in data) / len(data)
+
+
+def std_deviation(data):
+    """
+    Square root of variance. Used in: z-score normalization,
+    which is a key preprocessing step in ML pipelines.
+    """
+    return variance(data) ** 0.5
+
+
+def z_score_normalize(data):
+    """
+    Standardizes data to have mean=0, std=1.
+    This is called Feature Scaling — critical before training
+    ML models like Linear Regression, SVM, Neural Networks.
+    """
+    m   = mean(data)
+    std = std_deviation(data)
+    if std == 0:
+        return [0.0 for _ in data]
+    return [(x - m) / std for x in data]
+
+
+def min_max_normalize(data):
+    """
+    Scales data to [0, 1] range.
+    Alternative normalization technique used in ML preprocessing.
+    """
+    mn = min(data)
+    mx = max(data)
+    rng = mx - mn
+    if rng == 0:
+        return [0.0 for _ in data]
+    return [(x - mn) / rng for x in data]
+
+
+# ─────────────────────────────────────────────
+# PART 3: ASCII Bar Chart
+# Visualizing data without any external library.
+# ─────────────────────────────────────────────
+
+def ascii_bar_chart(labels, values, title="", width=40):
+    """
+    Prints a horizontal bar chart using only standard output.
+    Useful for quick data visualization in terminal/notebooks.
+    """
+    print(f"\n  {title}")
+    print("  " + "─" * (width + 20))
+    max_val = max(values) if max(values) != 0 else 1
+    for label, value in zip(labels, values):
+        bar_len = int((value / max_val) * width)
+        bar = "█" * bar_len
+        print(f"  {label:>12} | {bar:<{width}} {value:.2f}")
+    print("  " + "─" * (width + 20))
+
+
+# ─────────────────────────────────────────────
+# MAIN — Demo & Analysis
+# ─────────────────────────────────────────────
+
+def run_search_demo():
+    print("=" * 55)
+    print("  PART 1: Search Algorithm Comparison")
+    print("=" * 55)
+
+    dataset = list(range(0, 1000, 5))   # [0, 5, 10, ..., 995]
+    targets = [37, 500, 995, 1001]      # last one not in list
+
+    print(f"\n  Dataset: sorted list of {len(dataset)} elements (0 to 995, step 5)")
+    print(f"  {'Target':>8}  {'Linear idx':>12}  {'Linear steps':>14}  "
+          f"{'Binary idx':>12}  {'Binary steps':>14}")
+    print("  " + "-" * 68)
+
+    linear_steps_all = []
+    binary_steps_all = []
+
+    for target in targets:
+        li, ls = linear_search(dataset, target)
+        bi, bs = binary_search(dataset, target)
+        linear_steps_all.append(ls)
+        binary_steps_all.append(bs)
+
+        li_str = str(li) if li != -1 else "not found"
+        bi_str = str(bi) if bi != -1 else "not found"
+        print(f"  {target:>8}  {li_str:>12}  {ls:>14}  {bi_str:>12}  {bs:>14}")
+
+    print()
+    ascii_bar_chart(
+        labels=[str(t) for t in targets],
+        values=linear_steps_all,
+        title="Linear Search — Steps per target"
+    )
+    ascii_bar_chart(
+        labels=[str(t) for t in targets],
+        values=binary_steps_all,
+        title="Binary Search — Steps per target"
+    )
+
+    print("\n  Key Insight for ML:")
+    print("  Linear Search = Brute-force gradient descent (slow)")
+    print("  Binary Search = Efficient search = inspiration behind")
+    print("  divide-and-conquer strategies in Decision Trees & kd-Trees")
+
+
+def run_statistics_demo():
+    print("\n" + "=" * 55)
+    print("  PART 2: Statistics & Feature Scaling")
+    print("=" * 55)
+
+    # Sample dataset: exam scores
+    scores = [45, 67, 82, 55, 90, 73, 61, 88, 49, 76]
+    print(f"\n  Raw scores: {scores}")
+    print(f"\n  Mean            : {mean(scores):.2f}")
+    print(f"  Variance        : {variance(scores):.2f}")
+    print(f"  Std Deviation   : {std_deviation(scores):.2f}")
+    print(f"  Min / Max       : {min(scores)} / {max(scores)}")
+
+    z_scores   = z_score_normalize(scores)
+    mm_scores  = min_max_normalize(scores)
+
+    print(f"\n  Z-score normalized (mean=0, std=1):")
+    print(f"  {[round(z, 2) for z in z_scores]}")
+
+    print(f"\n  Min-Max normalized (range 0 to 1):")
+    print(f"  {[round(v, 2) for v in mm_scores]}")
+
+    print("\n  Why this matters for ML:")
+    print("  Without feature scaling, features with large ranges")
+    print("  dominate gradient updates → models train poorly.")
+    print("  Z-score & Min-Max are standard preprocessing steps.")
+
+    ascii_bar_chart(
+        labels=[f"s{i+1}" for i in range(len(scores))],
+        values=mm_scores,
+        title="Min-Max Normalized Scores (0–1 scale)"
+    )
+
+
+if __name__ == "__DISABLED__":
+    print("\n" + "=" * 55)
+    print("  ML Foundations — Search & Statistics")
+    print("  Author : Meenakshi Mamidala")
+    print("  Purpose: Amazon ML Summer School 2026 Prep")
+    print("=" * 55)
+
+    run_search_demo()
+    run_statistics_demo()
+
+    print("\n" + "=" * 55)
+    print("  Done! Both algorithms verified.")
+    print("  Next steps: NumPy, Pandas, Scikit-learn")
+    print("=" * 55 + "\n")
+
+# ─────────────────────────────────────────────
+# PART 3: K-Nearest Neighbours (KNN)
+# ─────────────────────────────────────────────
+# KNN is one of the simplest ML classifiers.
+# To classify a new point:
+#   1. Calculate distance to every training point
+#   2. Pick the K closest neighbours
+#   3. Majority vote decides the class
+#
+# No training phase — called a "lazy learner".
+# Used in: recommendation systems, anomaly detection.
+# ─────────────────────────────────────────────
+
+def euclidean_distance(p1, p2):
+    """
+    Straight-line distance between two points in n-dimensional space.
+    Core metric used in KNN, K-Means clustering, and many ML algorithms.
+    Formula: sqrt( sum( (p1_i - p2_i)^2 ) )
+    """
+    return sum((a - b) ** 2 for a, b in zip(p1, p2)) ** 0.5
+
+
+def knn_classify(training_data, training_labels, new_point, k=3):
+    """
+    K-Nearest Neighbours Classifier — built from scratch.
+
+    Parameters:
+      training_data   : list of [feature1, feature2] points
+      training_labels : class label for each training point
+      new_point       : the point to classify
+      k               : number of neighbours to consider
+
+    Returns:
+      predicted label, list of (distance, label) for k neighbours
+    """
+    # Step 1: compute distance from new_point to every training point
+    distances = []
+    for point, label in zip(training_data, training_labels):
+        dist = euclidean_distance(new_point, point)
+        distances.append((dist, label))
+
+    # Step 2: sort by distance — closest first
+    distances.sort(key=lambda x: x[0])
+
+    # Step 3: pick K nearest neighbours
+    k_nearest = distances[:k]
+
+    # Step 4: majority vote among neighbours
+    vote_count = {}
+    for _, label in k_nearest:
+        vote_count[label] = vote_count.get(label, 0) + 1
+
+    # Class with the most votes wins
+    predicted = max(vote_count, key=vote_count.get)
+    return predicted, k_nearest
+
+
+def run_knn_demo():
+    print("\n" + "=" * 55)
+    print("  PART 3: K-Nearest Neighbours (KNN) Classifier")
+    print("=" * 55)
+
+    # Dataset: student performance
+    # Features: [study_hours_per_day, attendance_percentage]
+    # Labels  : "Pass" or "Fail"
+    training_data = [
+        [1.0, 40], [1.5, 50], [2.0, 55], [2.0, 60],  # likely Fail
+        [3.0, 65], [3.5, 70], [4.0, 75], [4.5, 80],  # borderline
+        [5.0, 85], [5.5, 88], [6.0, 90], [7.0, 95],  # likely Pass
+    ]
+    training_labels = [
+        "Fail", "Fail", "Fail", "Fail",
+        "Pass", "Pass", "Pass", "Pass",
+        "Pass", "Pass", "Pass", "Pass",
+    ]
+
+    print("\n  Training Data (study hours/day  vs  attendance %):")
+    print(f"  {'Study hrs':>10}  {'Attendance':>10}  {'Label':>6}")
+    print("  " + "-" * 32)
+    for point, label in zip(training_data, training_labels):
+        print(f"  {point[0]:>10.1f}  {point[1]:>10}  {label:>6}")
+
+    # Test with new students
+    test_students = [
+        [2.5, 58],   # low study, low attendance
+        [4.0, 78],   # moderate
+        [6.5, 92],   # high study, high attendance
+        [1.0, 95],   # low study but high attendance
+    ]
+
+    print(f"\n  KNN Predictions (k=3):")
+    print(f"  {'Study hrs':>10}  {'Attendance':>10}  {'Predicted':>10}  Nearest Neighbours")
+    print("  " + "-" * 70)
+
+    for student in test_students:
+        prediction, neighbours = knn_classify(
+            training_data, training_labels, student, k=3
+        )
+        neighbour_str = "  |  ".join(
+            [f"dist={d:.2f} ({l})" for d, l in neighbours]
+        )
+        print(f"  {student[0]:>10.1f}  {student[1]:>10}  {prediction:>10}  {neighbour_str}")
+
+    print("\n  Key Insight:")
+    print("  KNN makes no assumptions about data distribution.")
+    print("  The choice of K and distance metric hugely affects accuracy.")
+    print("  Normalizing features before KNN is critical — otherwise")
+    print("  attendance (0-100 range) would dominate study hours (0-10).")
+
+    # Show effect of normalization
+    print("\n  Without normalization vs with normalization (for student [2.5, 58]):")
+    student = [2.5, 58]
+
+    pred_raw, _ = knn_classify(training_data, training_labels, student, k=3)
+
+    # Normalize all data to [0,1] range
+    all_points = training_data + [student]
+    h_vals = [p[0] for p in all_points]
+    a_vals = [p[1] for p in all_points]
+
+    def norm_col(vals):
+        mn, mx = min(vals), max(vals)
+        return [(v - mn) / (mx - mn) if mx != mn else 0 for v in vals]
+
+    h_norm = norm_col(h_vals)
+    a_norm = norm_col(a_vals)
+
+    norm_data   = [[h_norm[i], a_norm[i]] for i in range(len(training_data))]
+    norm_student = [h_norm[-1], a_norm[-1]]
+
+    pred_norm, _ = knn_classify(norm_data, training_labels, norm_student, k=3)
+
+    print(f"  Raw features    → Predicted: {pred_raw}")
+    print(f"  Normalized      → Predicted: {pred_norm}")
+    print("  (Normalization can change the prediction — always scale first!)")
+
+
+# ─────────────────────────────────────────────
+# PART 4: Linear Regression from Scratch
+# ─────────────────────────────────────────────
+# Linear Regression finds the best-fit line: y = mx + c
+# that minimizes the total prediction error.
+#
+# We use the Least Squares formula (closed-form solution):
+#   m = Σ[(xi - x̄)(yi - ȳ)] / Σ[(xi - x̄)²]
+#   c = ȳ - m * x̄
+#
+# Used in: price prediction, trend analysis, baseline ML models.
+# ─────────────────────────────────────────────
+
+def linear_regression(x, y):
+    """
+    Simple Linear Regression using the Least Squares method.
+    Finds slope (m) and intercept (c) for: y = m*x + c
+
+    Parameters:
+      x : list of input feature values
+      y : list of target output values
+
+    Returns:
+      m (slope), c (intercept), r_squared (model accuracy metric)
+    """
+    n   = len(x)
+    x_mean = mean(x)
+    y_mean = mean(y)
+
+    # Numerator: covariance of x and y
+    numerator   = sum((x[i] - x_mean) * (y[i] - y_mean) for i in range(n))
+
+    # Denominator: variance of x
+    denominator = sum((x[i] - x_mean) ** 2 for i in range(n))
+
+    if denominator == 0:
+        return 0, y_mean, 0
+
+    m = numerator / denominator
+    c = y_mean - m * x_mean
+
+    # R² score — measures how well the line fits the data
+    # R²=1.0 → perfect fit, R²=0 → model is no better than the mean
+    y_pred      = [m * xi + c for xi in x]
+    ss_res      = sum((y[i] - y_pred[i]) ** 2 for i in range(n))  # residual error
+    ss_tot      = sum((y[i] - y_mean)    ** 2 for i in range(n))  # total variance
+    r_squared   = 1 - (ss_res / ss_tot) if ss_tot != 0 else 0
+
+    return m, c, r_squared
+
+
+def mean_squared_error(y_actual, y_predicted):
+    """
+    MSE — the most common loss function in regression.
+    Measures average squared difference between actual and predicted.
+    Lower MSE = better model. Used in gradient descent to update weights.
+    """
+    n = len(y_actual)
+    return sum((y_actual[i] - y_predicted[i]) ** 2 for i in range(n)) / n
+
+
+def run_linear_regression_demo():
+    print("\n" + "=" * 55)
+    print("  PART 4: Linear Regression from Scratch")
+    print("=" * 55)
+
+    # Dataset: study hours vs exam score
+    study_hours = [1, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6]
+    exam_scores = [35, 45, 50, 55, 58, 65, 68, 75, 80, 85]
+
+    print("\n  Dataset: Study Hours vs Exam Score")
+    print(f"  {'Hours':>8}  {'Score':>8}")
+    print("  " + "-" * 20)
+    for h, s in zip(study_hours, exam_scores):
+        print(f"  {h:>8.1f}  {s:>8}")
+
+    # Train the model
+    m, c, r2 = linear_regression(study_hours, exam_scores)
+
+    print(f"\n  Model: y = {m:.2f}x + {c:.2f}")
+    print(f"  Slope (m)     : {m:.2f}  → each extra study hour adds ~{m:.1f} marks")
+    print(f"  Intercept (c) : {c:.2f}  → predicted score with 0 hours study")
+    print(f"  R² Score      : {r2:.4f} → model explains {r2*100:.1f}% of score variance")
+
+    # Predictions
+    y_pred = [m * xi + c for xi in study_hours]
+    mse    = mean_squared_error(exam_scores, y_pred)
+    print(f"  MSE (loss)    : {mse:.2f}")
+
+    print(f"\n  Predictions vs Actual:")
+    print(f"  {'Hours':>8}  {'Actual':>8}  {'Predicted':>10}  {'Error':>8}")
+    print("  " + "-" * 40)
+    for h, actual, pred in zip(study_hours, exam_scores, y_pred):
+        err = actual - pred
+        print(f"  {h:>8.1f}  {actual:>8}  {pred:>10.2f}  {err:>+8.2f}")
+
+    # Predict new values
+    print(f"\n  Predictions for new students:")
+    new_hours = [1.5, 3.2, 7.0]
+    for h in new_hours:
+        predicted_score = m * h + c
+        predicted_score = max(0, min(100, predicted_score))  # clamp to valid range
+        print(f"  {h} hours of study → predicted score: {predicted_score:.1f}")
+
+    print("\n  Key Insight:")
+    print("  Linear Regression is the foundation of Deep Learning.")
+    print("  Neural networks are essentially stacked linear regressions")
+    print("  with non-linear activation functions in between.")
+    print("  MSE is minimized during training via Gradient Descent —")
+    print("  the backbone algorithm of all modern ML models.")
+
+    # ASCII scatter-like chart
+    ascii_bar_chart(
+        labels=[f"{h}hr" for h in study_hours],
+        values=exam_scores,
+        title="Exam Scores by Study Hours"
+    )
+    ascii_bar_chart(
+        labels=[f"{h}hr" for h in study_hours],
+        values=y_pred,
+        title="Predicted Scores (Linear Regression line)"
+    )
+
+
+# ── Patch main to include new sections ───────────────────────────────
+
+def main():
+    print("\n" + "=" * 55)
+    print("  ML Foundations — Search, Stats, KNN & Regression")
+    print("  Author : Meenakshi Mamidala")
+    print("  Purpose: Amazon ML Summer School 2026 Prep")
+    print("=" * 55)
+
+    run_search_demo()
+    run_statistics_demo()
+    run_knn_demo()
+    run_linear_regression_demo()
+
+    print("\n" + "=" * 55)
+    print("  All sections complete!")
+    print("  Concepts covered:")
+    print("    1. Linear & Binary Search (O(n) vs O(log n))")
+    print("    2. Statistics & Feature Scaling (Z-score, Min-Max)")
+    print("    3. KNN Classification (distance, voting, k-tuning)")
+    print("    4. Linear Regression (Least Squares, MSE, R²)")
+    print("  Next steps: NumPy → Pandas → Scikit-learn → PyTorch")
+    print("=" * 55 + "\n")
+
+if __name__ == "__main__":
+    main()
+
